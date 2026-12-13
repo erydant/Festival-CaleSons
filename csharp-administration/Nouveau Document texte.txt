@@ -1,0 +1,6 @@
+Gestionnaire : En tant que Gestionnaire je crée et modifie les festivals et manifestations afin de maintenir la programmation à jour.
+
+ Administrateur / Manager : En tant qu’administrateur, je gère les utilisateurs, rôles et permissions.
+ Administrateur / Manager : En tant qu’administrateur, je gère les utilisateurs, rôles et permissions.
+ Administrateur / Manager : En tant qu’administrateur, je gère les lieux, sponsors et partenariats.
+ Administrateur / Manager : En tant qu’administrateur, je consulte le dashboard statistique pour suivre les réservations et l’activité du festival.

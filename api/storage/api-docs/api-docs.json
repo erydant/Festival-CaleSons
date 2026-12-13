@@ -1,0 +1,564 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API Calesons Festival",
+    "description": "API REST pour gérer les festivals, manifestations, réservations et commentaires",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API Support"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Serveur Local"
+    },
+    {
+      "url": "https://192.168.110.16",
+      "description": "Serveur Production"
+    }
+  ],
+  "paths": {
+    "/api/connexion": {
+      "post": {
+        "operationId": "connexion",
+        "summary": "Connexion utilisateur",
+        "description": "Authentifier un utilisateur avec email et mot de passe",
+        "tags": ["Authentification"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "user@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "password123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Connexion réussie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Login successful"
+                    },
+                    "user": {"type": "object"},
+                    "token": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Identifiants invalides"}
+        }
+      }
+    },
+    "/api/inscription": {
+      "post": {
+        "operationId": "inscription",
+        "summary": "Inscription nouvel utilisateur",
+        "description": "Créer un nouveau compte utilisateur",
+        "tags": ["Authentification"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": {"type": "string", "example": "Jean Dupont"},
+                  "email": {"type": "string", "format": "email", "example": "jean@example.com"},
+                  "password": {"type": "string", "format": "password", "example": "password123"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Utilisateur créé avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string", "example": "User registered successfully"},
+                    "user": {"type": "object"},
+                    "token": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/festivals": {
+      "get": {
+        "operationId": "getAllfestival",
+        "summary": "Récupérer tous les festivals",
+        "description": "Obtenir la liste complète de tous les festivals",
+        "tags": ["Festivals"],
+        "responses": {
+          "200": {
+            "description": "Festivals récupérés avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "array", "items": {"type": "object"}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/festival/{idfestival}/manifestations": {
+      "get": {
+        "operationId": "getmanifestation",
+        "summary": "Récupérer les manifestations d'un festival",
+        "description": "Obtenir toutes les manifestations associées à un festival spécifique",
+        "tags": ["Manifestations"],
+        "parameters": [
+          {
+            "name": "idfestival",
+            "in": "path",
+            "description": "ID du festival",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Manifestations récupérées avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "array", "items": {"type": "object"}}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Aucune manifestation trouvée"}
+        }
+      }
+    },
+    "/api/manifestation/{idmanifestation}": {
+      "get": {
+        "operationId": "getdetailsmanifestation",
+        "summary": "Récupérer les détails d'une manifestation",
+        "description": "Obtenir les informations détaillées d'une manifestation",
+        "tags": ["Manifestations"],
+        "parameters": [
+          {
+            "name": "idmanifestation",
+            "in": "path",
+            "description": "ID de la manifestation",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Détails de la manifestation récupérés",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Manifestation non trouvée"}
+        }
+      }
+    },
+    "/api/reserver": {
+      "post": {
+        "operationId": "reserver",
+        "summary": "Créer une réservation",
+        "description": "Créer une nouvelle réservation pour une manifestation",
+        "tags": ["Réservations"],
+        "security": [{"sanctum": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["manifestation_id", "user_id"],
+                "properties": {
+                  "manifestation_id": {"type": "string", "example": "1"},
+                  "user_id": {"type": "string", "example": "1"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Réservation créée avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reservations/{iduser}": {
+      "get": {
+        "operationId": "getreservations",
+        "summary": "Récupérer les réservations d'un utilisateur",
+        "description": "Obtenir toutes les réservations d'un utilisateur spécifique",
+        "tags": ["Réservations"],
+        "security": [{"sanctum": []}],
+        "parameters": [
+          {
+            "name": "iduser",
+            "in": "path",
+            "description": "ID de l'utilisateur",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réservations récupérées avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "array", "items": {"type": "object"}}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Aucune réservation trouvée"}
+        }
+      }
+    },
+    "/api/reservation/{idreservation}": {
+      "delete": {
+        "operationId": "annulerreservation",
+        "summary": "Annuler une réservation",
+        "description": "Annuler une réservation existante",
+        "tags": ["Réservations"],
+        "security": [{"sanctum": []}],
+        "parameters": [
+          {
+            "name": "idreservation",
+            "in": "path",
+            "description": "ID de la réservation",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réservation annulée avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Réservation non trouvée"}
+        }
+      }
+    },
+    "/api/reservation/{idreservation}/qrcode": {
+      "get": {
+        "operationId": "getQrCode",
+        "summary": "Récupérer le QR code d'une réservation",
+        "description": "Obtenir le code QR associé à une réservation",
+        "tags": ["Réservations"],
+        "security": [{"sanctum": []}],
+        "parameters": [
+          {
+            "name": "idreservation",
+            "in": "path",
+            "description": "ID de la réservation",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "QR code récupéré avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "qr_code": {"type": "string"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Réservation non trouvée"}
+        }
+      }
+    },
+    "/api/profil/{iduser}": {
+      "get": {
+        "operationId": "getprofil",
+        "summary": "Récupérer le profil d'un utilisateur",
+        "description": "Obtenir les informations complètes du profil d'un utilisateur",
+        "tags": ["Utilisateurs"],
+        "security": [{"sanctum": []}],
+        "parameters": [
+          {
+            "name": "iduser",
+            "in": "path",
+            "description": "ID de l'utilisateur",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profil récupéré avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Utilisateur non trouvé"}
+        }
+      },
+      "put": {
+        "operationId": "updateprofil",
+        "summary": "Mettre à jour le profil d'un utilisateur",
+        "description": "Mettre à jour les informations du profil d'un utilisateur",
+        "tags": ["Utilisateurs"],
+        "security": [{"sanctum": []}],
+        "parameters": [
+          {
+            "name": "iduser",
+            "in": "path",
+            "description": "ID de l'utilisateur",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string", "example": "Jean Dupont"},
+                  "email": {"type": "string", "format": "email", "example": "jean@example.com"},
+                  "password": {"type": "string", "format": "password", "example": "newpassword123"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil mis à jour avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Utilisateur non trouvé"}
+        }
+      }
+    },
+    "/api/supprimer-compte": {
+      "post": {
+        "operationId": "supprimerCompte",
+        "summary": "Supprimer un compte utilisateur",
+        "description": "Supprimer un compte utilisateur après vérification du mot de passe (RGPD)",
+        "tags": ["Utilisateurs"],
+        "security": [{"sanctum": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["user_id", "password"],
+                "properties": {
+                  "user_id": {"type": "string", "example": "1"},
+                  "password": {"type": "string", "format": "password", "example": "password123"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compte supprimé avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string", "example": "Account deleted successfully"}
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Mot de passe invalide"},
+          "404": {"description": "Utilisateur non trouvé"}
+        }
+      }
+    },
+    "/api/commentaire": {
+      "post": {
+        "operationId": "postCommentaire",
+        "summary": "Poster un commentaire",
+        "description": "Créer un nouveau commentaire/avis sur une manifestation",
+        "tags": ["Commentaires"],
+        "security": [{"sanctum": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["manifestation_id", "user_id", "content"],
+                "properties": {
+                  "manifestation_id": {"type": "string", "example": "1"},
+                  "user_id": {"type": "string", "example": "1"},
+                  "content": {"type": "string", "example": "Super événement!"},
+                  "rating": {"type": "integer", "minimum": 1, "maximum": 5, "example": 5}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Commentaire créé avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manifestation/{idmanifestation}/commentaires": {
+      "get": {
+        "operationId": "getCommentaires",
+        "summary": "Récupérer les commentaires d'une manifestation",
+        "description": "Obtenir tous les commentaires et avis pour une manifestation spécifique",
+        "tags": ["Commentaires"],
+        "security": [{"sanctum": []}],
+        "parameters": [
+          {
+            "name": "idmanifestation",
+            "in": "path",
+            "description": "ID de la manifestation",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Commentaires récupérés avec succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string"},
+                    "data": {"type": "array", "items": {"type": "object"}}
+                  }
+                }
+              }
+            }
+          },
+          "404": {"description": "Aucun commentaire trouvé"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sanctum": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "token",
+        "description": "Authentification par Bearer Token (Sanctum)"
+      }
+    }
+  }
+}
